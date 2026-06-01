@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum AI Matrix - Professional Terminal V7</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #020613;
+            --panel-solid: #090d1a;
+            --border-color: rgba(255, 255, 255, 0.05);
+            --text-main: #f3f4f6;
+            --text-muted: #6b7280;
+            --primary-gold: #f0b90b;
+            --green-smooth: #10b981;
+            --red-smooth: #ef4444;
+            --warning-orange: #f59e0b;
+            --ict-blue: #3b82f6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow-x: hidden;
+            overflow-y: auto;
+            min-height: 100vh;
+            padding-bottom: 30px;
+        }
+
+        /* Navbar */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            background: #050811;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: #ffffff;
+        }
+        .logo span { color: var(--primary-gold); margin-left: 5px; font-size: 11px; font-weight: 500; letter-spacing: 0;}
+
+        .time-panel {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.01);
+            padding: 5px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        .time-block { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #ffffff; }
+        .time-block span { color: var(--text-muted); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 10px; font-weight: 600;}
+
+        /* Main Terminal Layout */
+        .main-container { 
+            display: flex; 
+            padding: 12px; 
+            gap: 12px; 
+        }
+
+        /* Left Watchlist Area */
+        .market-watchlist {
+            width: 23%;
+            background-color: var(--panel-solid);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px;
+            max-height: calc(100vh - 80px);
+            overflow-y: auto;
+        }
+
+        .section-title {
+            margin: 5px 0 8px 0;
+            color: var(--text-muted);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            font-weight: 700;
+        }
+
+        .market-list { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 6px; 
+            margin-bottom: 15px;
+        }
+
+        .market-item {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+            color: #d1d5db;
+            transition: all 0.15s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .market-item span.asset-type { font-size: 9px; color: var(--text-muted); font-weight: 500; background: rgba(255,255,255,0.03); padding: 1px 4px; border-radius: 3px; }
+
+        .market-item:active { background: rgba(240, 185, 11, 0.1); }
+        .market-item.active {
+            background: rgba(240, 185, 11, 0.08) !important;
+            border-color: rgba(240, 185, 11, 0.4) !important;
+            color: var(--primary-gold) !important;
+        }
+        .market-item.active span.asset-type { color: var(--primary-gold); background: rgba(240, 185, 11, 0.1); }
+
+        /* Center Section with Timeframes */
+        .chart-section {
+            width: 49%;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--panel-solid);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.02);
+        }
+        .chart-header h2 { font-size: 13px; font-weight: 700; color: #ffffff; }
+
+        /* ⏱️ টাইমফ্রেম বাটন প্যানেল */
+        .timeframe-container {
+            display: flex;
+            gap: 4px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 3px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.02);
+        }
+        .tf-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 4px 8px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            transition: all 0.1s ease;
+        }
+        .tf-btn:hover { color: #ffffff; }
+        .tf-btn.active {
+            background: var(--primary-gold);
+            color: #000000;
+        }
+
+        .widget-wrapper {
+            width: 100%;
+            height: 420px; 
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.01);
+            background: #000000;
+            position: relative;
+        }
+
+        .api-loading-screen {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #000000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            z-index: 10;
+            font-size: 11px;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            transition: opacity 0.3s ease;
+        }
+
+        /* Right Dashboard Panel */
+        .analyzer-panel {
+            width: 28%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .card {
+            background: var(--panel-solid);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .card-title { font-size: 10px; color: var(--text-muted); font-weight: 700; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* Indicators Matrix rows */
+        .ind-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.02); }
+        .ind-row:last-child { border: none; }
+        .ind-label { color: var(--text-muted); }
+        
+        .val-neutral { color: var(--text-muted); font-family: 'JetBrains Mono', monospace; background: rgba(255,255,255,0.03); padding: 1px 5px; border-radius: 4px;}
+        .val-bullish { color: var(--green-smooth); font-family: 'JetBrains Mono', monospace; background: rgba(16, 185, 129, 0.06); padding: 1px 5px; border-radius: 4px;}
+        .val-bearish { color: var(--red-smooth); font-family: 'JetBrains Mono', monospace; background: rgba(239, 68, 68, 0.06); padding: 1px 5px; border-radius: 4px;}
+        .val-ict { color: var(--ict-blue); font-family: 'JetBrains Mono', monospace; background: rgba(59, 130, 246, 0.06); padding: 1px 5px; border-radius: 4px;}
+
+        /* Output Badges */
+        .signal-badge {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 12px;
+            border-radius: 6px;
+            text-align: center;
+            line-height: 1.5;
+        }
+        .bg-scanning { background: rgba(255, 255, 255, 0.01); color: var(--text-muted); border: 1px solid var(--border-color); }
+        .bg-up { background: rgba(16, 185, 129, 0.1); color: var(--green-smooth); border: 1px solid rgba(16, 185, 129, 0.25); }
+        .bg-down { background: rgba(239, 68, 68, 0.1); color: var(--red-smooth); border: 1px solid rgba(239, 68, 68, 0.25); }
+        .bg-bad { background: rgba(245, 158, 11, 0.08); color: var(--warning-orange); border: 1px solid rgba(245, 158, 11, 0.15); }
+        .bg-closed { background: rgba(239, 68, 68, 0.15); color: #ffffff; border: 1px solid rgba(239, 68, 68, 0.4); }
+
+        .log-list { list-style: none; display: flex; flex-direction: column; gap: 5px; max-height: 150px; overflow-y: auto; }
+        .log-item { background: rgba(255, 255, 255, 0.01); border: 1px solid rgba(255,255,255,0.01); padding: 6px 8px; border-radius: 5px; display: flex; flex-direction: column; gap: 2px; }
+        .log-top { display: flex; justify-content: space-between; font-weight: 700; font-size: 11px; }
+        .log-time { color: var(--text-muted); font-size: 9px; font-family: 'JetBrains Mono', monospace; }
+
+        /* 📱 ১০০% রেসপন্সিভ মোবাইল অপ্টিমাইজেশন */
+        @media (max-width: 991px) {
+            .navbar { flex-direction: column; gap: 8px; text-align: center; }
+            .main-container { flex-direction: column; padding: 8px; gap: 10px; }
+            .market-watchlist, .chart-section, .analyzer-panel { width: 100% !important; max-height: none; }
+            .market-list { flex-direction: row; flex-wrap: wrap; gap: 4px; margin-bottom: 5px; }
+            .market-item { flex: 1 1 calc(50% - 2px); padding: 8px 10px; font-size: 11px; justify-content: center; gap: 5px; }
+            .market-item span.asset-type { display: none; }
+            .chart-header { flex-direction: column; gap: 10px; align-items: flex-start; }
+            .timeframe-container { width: 100%; justify-content: space-between; overflow-x: auto; }
+            .tf-btn { flex-grow: 1; text-align: center; padding: 6px 4px; font-size: 10px; }
+            .widget-wrapper { height: 320px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="logo">QUANTUM MATRIX AI<span>Pro Terminal V7</span></div>
+        <div class="time-panel">
+            <div class="time-block"><span>DATE:</span> <span id="bd-date">--/--/----</span></div>
+            <div class="time-block" style="border-left: 1px solid var(--border-color); padding-left: 12px;">
+                <span>BST:</span> <span id="bd-clock">00:00:00 AM</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <aside class="market-watchlist">
+            <div class="section-title">Forex Major Pairs</div>
+            <div class="market-list">
+                <button class="market-item active" id="btn-EURUSD" onclick="switchMarketAPI('EURUSD', 'FX:EURUSD', 'EUR / USD', false)">EUR / USD <span class="asset-type">FX</span></button>
+                <button class="market-item" id="btn-GBPUSD" onclick="switchMarketAPI('GBPUSD', 'FX:GBPUSD', 'GBP / USD', false)">GBP / USD <span class="asset-type">FX</span></button>
+                <button class="market-item" id="btn-XAUUSD" onclick="switchMarketAPI('XAUUSD', 'OANDA:XAUUSD', 'Gold / USD', false)">Gold / USD <span class="asset-type">METAL</span></button>
+                <button class="market-item" id="btn-AUDUSD" onclick="switchMarketAPI('AUDUSD', 'FX:AUDUSD', 'AUD / USD', false)">AUD / USD <span class="asset-type">FX</span></button>
+                <button class="market-item" id="btn-USDJPY" onclick="switchMarketAPI('USDJPY', 'FX:USDJPY', 'USD / JPY', false)">USD / JPY <span class="asset-type">FX</span></button>
+                <button class="market-item" id="btn-USDCAD" onclick="switchMarketAPI('USDCAD', 'FX:USDCAD', 'USD / CAD', false)">USD / CAD <span class="asset-type">FX</span></button>
+                <button class="market-item" id="btn-USDCHF" onclick="switchMarketAPI('USDCHF', 'FX:USDCHF', 'USD / CHF', false)">USD / CHF <span class="asset-type">FX</span></button>
+                <button class="market-item" id="btn-NZDUSD" onclick="switchMarketAPI('NZDUSD', 'FX:NZDUSD', 'NZD / USD', false)">NZD / USD <span class="asset-type">FX</span></button>
+            </div>
+            
+            <div class="section-title">Crypto Assets</div>
+            <div class="market-list">
+                <button class="market-item" id="btn-BTCUSDT" onclick="switchMarketAPI('BTCUSDT', 'BINANCE:BTCUSDT', 'BTC / USDT', true)">BTC / USDT <span class="asset-type">CRYPTO</span></button>
+                <button class="market-item" id="btn-ETHUSDT" onclick="switchMarketAPI('ETHUSDT', 'BINANCE:ETHUSDT', 'ETH / USDT', true)">ETH / USDT <span class="asset-type">CRYPTO</span></button>
+            </div>
+        </aside>
+
+        <main class="chart-section">
+            <div class="chart-header">
+                <h2 id="current-pair-title">EUR / USD (System Connected)</h2>
+                
+                <div class="timeframe-container">
+                    <button class="tf-btn active" id="tf-1" onclick="switchTimeframe('1')">1m</button>
+                    <button class="tf-btn" id="tf-2" onclick="switchTimeframe('2')">2m</button>
+                    <button class="tf-btn" id="tf-3" onclick="switchTimeframe('3')">3m</button>
+                    <button class="tf-btn" id="tf-5" onclick="switchTimeframe('5')">5m</button>
+                    <button class="tf-btn" id="tf-10" onclick="switchTimeframe('10')">10m</button>
+                    <button class="tf-btn" id="tf-15" onclick="switchTimeframe('15')">15m</button>
+                    <button class="tf-btn" id="tf-30" onclick="switchTimeframe('30')">30m</button>
+                    <button class="tf-btn" id="tf-60" onclick="switchTimeframe('60')">1h</button>
+                </div>
+            </div>
+            <div class="widget-wrapper">
+                <div class="api-loading-screen" id="api-load-status">Connecting TradingView API...</div>
+                <div id="tradingview_official_api_container" style="width: 100%; height: 100%;"></div>
+            </div>
+        </main>
+
+        <aside class="analyzer-panel">
+            <div class="card">
+                <div class="card-title" id="target-market-name">EUR/USD Neural Output</div>
+                <div id="main-signal-display" class="signal-badge bg-scanning">INITIALIZING DATA STREAMS...</div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Technical Confluence Matrix</div>
+                <div class="ind-row">
+                    <span class="ind-label">Market Session</span>
+                    <span id="ind-session" class="val-neutral">Syncing...</span>
+                </div>
+                <div class="ind-row">
+                    <span class="ind-label">Support / Resistance</span>
+                    <span id="ind-sr" class="val-neutral">Scanning...</span>
+                </div>
+                <div class="ind-row">
+                    <span class="ind-label">RSI Momentum</span>
+                    <span id="ind-rsi" class="val-neutral">Scanning...</span>
+                </div>
+                <div class="ind-row">
+                    <span class="ind-label">SMC Order Block</span>
+                    <span id="ind-smc" class="val-neutral">Scanning...</span>
+                </div>
+                <div class="ind-row">
+                    <span class="ind-label">ICT Fair Value FVG</span>
+                    <span id="ind-ict" class="val-neutral">Scanning...</span>
+                </div>
+            </div>
+
+            <div class="card" style="flex-grow: 1;">
+                <div class="card-title">Neural Signal Logs (BST)</div>
+                <ul class="log-list" id="log-list-body"></ul>
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        // গ্লোবাল ড্যাশবোর্ড স্টেট ডাটা
+        let currentCode = "EURUSD";
+        let currentSymbol = "FX:EURUSD";
+        let currentName = "EUR / USD";
+        let currentIsCrypto = false;
+        let currentTimeframe = "1"; // ডিফল্ট ১ মিনিট চার্ট
+        let tvWidgetInstance = null;
+
+        // ১. বিএসটি ক্লক
+        function runLiveClock() {
+            const updateTime = () => {
+                const now = new Date();
+                const timeStr = now.toLocaleTimeString('en-US', { timeZone: "Asia/Dhaka", hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+                const dateStr = now.toLocaleDateString('en-GB', { timeZone: "Asia/Dhaka", day: '2-digit', month: '2-digit', year: 'numeric' });
+                
+                document.getElementById("bd-clock").innerText = timeStr;
+                document.getElementById("bd-date").innerText = dateStr;
+            };
+            setInterval(updateTime, 1000);
+            updateTime();
+        }
+
+        // ২. অ্যাসিনক্রোনাস এপিআই স্ক্রিপ্ট ইনজেক্টর
+        function injectExternalScript(srcUrl) {
+            return new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.type = 'text/javascript';
+                script.src = srcUrl;
+                script.async = true;
+                script.onload = () => resolve();
+                script.onerror = () => reject(new Error(`API Load failure`));
+                document.head.appendChild(script);
+            });
+        }
+
+        // ৩. অফিশিয়াল উইজেট জেনারেটর মেথড (টাইমফ্রেম ভ্যারিয়েবল সহ)
+        function initializeOfficialWidgetAPI(symbolName, timeframe) {
+            try {
+                const statusLoader = document.getElementById("api-load-status");
+                if(statusLoader) {
+                    statusLoader.style.opacity = "1";
+                    statusLoader.innerText = `Connecting Node: ${currentName} (${timeframe}m)...`;
+                }
+
+                document.getElementById("tradingview_official_api_container").innerHTML = "";
+
+                if (typeof TradingView !== 'undefined') {
+                    tvWidgetInstance = new TradingView.widget({
+                        "autosize": true,
+                        "symbol": symbolName,
+                        "interval": timeframe, // ডাইনামিক টাইমফ্রেম কল
+                        "timezone": "Asia/Dhaka",
+                        "theme": "dark",
+                        "style": "1",
+                        "locale": "en",
+                        "enable_publishing": false,
+                        "hide_top_toolbar": false,
+                        "hide_side_toolbar": true,
+                        "allow_symbol_change": false,
+                        "container_id": "tradingview_official_api_container"
+                    });
+
+                    setTimeout(() => {
+                        if(statusLoader) statusLoader.style.opacity = "0";
+                    }, 1200);
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // 🔘 কারেন্সি সুইচ বাটন অ্যাকশন
+        function switchMarketAPI(code, symbol, displayName, isCrypto) {
+            if(currentCode === code) return;
+
+            currentCode = code;
+            currentSymbol = symbol;
+            currentName = displayName;
+            currentIsCrypto = isCrypto;
+
+            document.getElementById("current-pair-title").innerText = `${displayName} (Live Core Data)`;
+            document.getElementById("target-market-name").innerText = `${displayName} Neural Output`;
+            
+            document.querySelectorAll(".market-watchlist .market-item").forEach(btn => btn.cla
